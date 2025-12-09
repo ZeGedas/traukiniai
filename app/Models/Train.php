@@ -9,7 +9,7 @@ class Train extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'seat_count'];
+    protected $fillable = ['name', 'base_seat_count'];
 
     public function routes()
     {

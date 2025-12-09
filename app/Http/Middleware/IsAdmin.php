@@ -11,7 +11,7 @@ class IsAdmin
     public function handle($request, Closure $next)
     {
         if (!auth()->check() || auth()->user()->role !== 'admin') {
-            abort(403, 'Tik admin gali pasiekti šį puslapį.');
+            abort(403, 'Tik administratorius gali pasiekti šį puslapį.');
         }
         return $next($request);
     }

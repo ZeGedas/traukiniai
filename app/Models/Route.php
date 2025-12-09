@@ -16,7 +16,9 @@ class Route extends Model
         'departure_time',
         'arrival_time',
         'price',
-        'recurrence',
+        'seat_count',
+        'schedule_id',
+        'group_id',
     ];
 
     public function train()
@@ -29,7 +31,8 @@ class Route extends Model
         return $this->belongsTo(Station::class, 'departure_station_id');
     }
 
-    public function arrivalStation() {
+    public function arrivalStation()
+    {
         return $this->belongsTo(Station::class, 'arrival_station_id');
     }
 
@@ -37,4 +40,21 @@ class Route extends Model
     {
         return $this->hasMany(Ticket::class);
     }
+
+    public function schedule()
+    {
+        return $this->belongsTo(Schedule::class);
+    }
+
+    public function isTemplate()
+    {
+        return $this->departure_time === '1970-01-01 00:00:00' 
+            || substr($this->departure_time, 0, 10) === '1970-01-01';
+    }
+
+    public function groupRoutes()
+    {
+        return $this->hasMany(Route::class, 'group_id');
+    }
+
 }

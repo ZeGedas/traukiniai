@@ -14,7 +14,7 @@
             </div>
         @endif
 
-        {{-- Klaidos zinte --}}
+        {{-- Klaidos zinute --}}
         @if($errors->any())
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6 shadow">
                 @foreach($errors->all() as $error)
@@ -25,51 +25,91 @@
 
         {{-- Mano bilietai --}}
         @php
-            $activeTickets = Auth::user()->tickets()->where('status', 'purchased')->get();
+            $allTickets = Auth::user()->tickets()
+                ->where('status', 'purchased')
+                ->with(['route.train', 'route.departureStation', 'route.arrivalStation'])
+                ->get();
+
+            $now = \Carbon\Carbon::now();
+
+            // Bilietai kurių reisas dar neprasidėjo
+            $upcoming = $allTickets->filter(function ($ticket) use ($now) {
+                return \Carbon\Carbon::parse($ticket->route->departure_time)->isFuture();
+            });
+
+            // Bilietai kurių reisas jau įvyko
+            $past = $allTickets->filter(function ($ticket) use ($now) {
+                return \Carbon\Carbon::parse($ticket->route->departure_time)->isPast();
+            });
         @endphp
 
-        @if($activeTickets->isEmpty())
-            <p>Jūs dar neturite bilietų.</p>
+
+        {{-- ========== ATEINANTYS REISAI ========== --}}
+        <h2 class="text-2xl font-semibold mb-4 text-white">Ateinantys reisai</h2>
+
+        @if($upcoming->isEmpty())
+            <p class="text-gray-400 mb-6">Nėra ateinančių bilietų.</p>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($activeTickets as $ticket)
-                    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-xl font-semibold mb-2">
-                                Traukinys: #{{ $ticket->route->train->id }} <br>
-                                {{ $ticket->route->departureStation->name }} → {{ $ticket->route->arrivalStation->name }}
-                            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                @foreach($upcoming as $ticket)
+                    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
 
-                            <p class="text-gray-600 dark:text-gray-300 mb-1">
-                                Išvykimas: <span class="font-medium">{{ \Carbon\Carbon::parse($ticket->route->departure_time)->format('Y-m-d H:i') }}</span>
-                            </p>
-                            <p class="text-gray-600 dark:text-gray-300 mb-1">
-                                Atvykimas: <span class="font-medium">{{ \Carbon\Carbon::parse($ticket->route->arrival_time)->format('Y-m-d H:i') }}</span>
-                            </p>
-                            <p class="text-gray-600 dark:text-gray-300 mb-1">
-                                Kaina: <span class="font-medium">{{ number_format($ticket->route->price, 2) }} €</span>
-                            </p>
-                            <p class="text-gray-600 dark:text-gray-300 mb-1">
-                                Traukinio vietų skaičius: <span class="font-medium">{{ $ticket->route->train->seat_count }}</span>
-                            </p>
-                            <p class="text-gray-600 dark:text-gray-300 mb-1">
-                                Vieta: <span class="font-medium">{{ $ticket->seat_number }}</span>
-                            </p>
-                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-white">
+                            Traukinys #{{ $ticket->route->train->id }} <br>
+                            {{ $ticket->route->departureStation->name }} → {{ $ticket->route->arrivalStation->name }}
+                        </h3>
 
-                        <div class="mt-4 flex flex-col space-y-2">
-                            <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" onsubmit="return confirm('Ar tikrai norite atšaukti bilietą?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded shadow">
-                                    Atšaukti bilietą
-                                </button>
-                            </form>
-                        </div>
+                        <p class="text-gray-300">Išvykimas:
+                            {{ \Carbon\Carbon::parse($ticket->route->departure_time)->format('Y-m-d H:i') }}</p>
+                        <p class="text-gray-300">Atvykimas:
+                            {{ \Carbon\Carbon::parse($ticket->route->arrival_time)->format('Y-m-d H:i') }}</p>
+                        <p class="text-gray-300">Vieta: {{ $ticket->seat_number }}</p>
+
+                        {{-- Atšaukimo mygtukas --}}
+                        <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" class="mt-4"
+                            onsubmit="return confirm('Ar tikrai norite atšaukti bilietą?');">
+                            @csrf
+                            @method('DELETE')
+
+                            <button class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+                                Atšaukti bilietą
+                            </button>
+                        </form>
                     </div>
                 @endforeach
             </div>
         @endif
+
+
+        {{-- ========== ĮVYKĘ REISAI ========== --}}
+        <h2 class="text-2xl font-semibold mb-4 text-white">Įvykę reisai</h2>
+
+        @if($past->isEmpty())
+            <p class="text-gray-400">Nėra įvykusių bilietų.</p>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($past as $ticket)
+                    <div class="bg-gray-200 dark:bg-gray-700 shadow rounded-lg p-6 opacity-80">
+
+                        <h3 class="text-xl font-semibold mb-2 text-white">
+                            Traukinys #{{ $ticket->route->train->id }} <br>
+                            {{ $ticket->route->departureStation->name }} → {{ $ticket->route->arrivalStation->name }}
+                        </h3>
+
+                        <p class="text-gray-600 dark:text-gray-300">Išvykimas:
+                            {{ \Carbon\Carbon::parse($ticket->route->departure_time)->format('Y-m-d H:i') }}</p>
+                        <p class="text-gray-600 dark:text-gray-300">Atvykimas:
+                            {{ \Carbon\Carbon::parse($ticket->route->arrival_time)->format('Y-m-d H:i') }}</p>
+                        <p class="text-gray-600 dark:text-gray-300">Vieta: {{ $ticket->seat_number }}</p>
+
+                        {{-- MYGTUKO NĖRA --}}
+                        <p class="text-sm text-gray-500 mt-2 italic">Šis reisas jau įvyko.</p>
+
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
 
     </div>
 </x-app-layout>

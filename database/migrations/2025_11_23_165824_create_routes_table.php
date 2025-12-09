@@ -18,9 +18,10 @@ return new class extends Migration
         $table->foreignId('arrival_station_id')->constrained('stations')->onDelete('cascade');
         $table->datetime('departure_time');
         $table->datetime('arrival_time');
+        $table->integer('seat_count');
         $table->decimal('price', 8, 2);
-        $table->enum('recurrence', ['none', 'daily', 'weekly'])->default('none');
         $table->timestamps();
+        $table->foreignId('schedule_id')->constrained('schedules')->onDelete('cascade');
         });
     }
 

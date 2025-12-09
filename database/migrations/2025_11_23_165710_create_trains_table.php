@@ -14,7 +14,7 @@ return new class extends Migration
     Schema::create('trains', function (Blueprint $table) {
         $table->id();
         $table->integer('name')->nullable();
-        $table->integer('seat_count');
+        $table->integer('base_seat_count');
         $table->timestamps();
         });
     }   
