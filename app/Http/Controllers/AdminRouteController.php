@@ -12,10 +12,8 @@ class AdminRouteController extends Controller
 {
     public function index($season = 'winter')
     {
-        // Gauti tvarkaraštį pagal sezoną
         $schedule = Schedule::where('season', $season)->firstOrFail();
         
-        // Rodyti tik pagrindinius reisus (šablonus) tam sezonui
         $routes = Route::where('schedule_id', $schedule->id)
             ->whereColumn('group_id', 'id') // tik šablonai
             ->with(['train', 'departureStation', 'arrivalStation', 'schedule'])
@@ -27,7 +25,6 @@ class AdminRouteController extends Controller
 
     public function edit($season, Route $route)
     {
-        // Jei tai yra kasdienis reisas, pereiti prie šablono
         if ($route->group_id !== $route->id) {
             $route = Route::findOrFail($route->group_id);
         }
@@ -40,9 +37,14 @@ class AdminRouteController extends Controller
         $request->validate([
             'price' => 'required|numeric|min:0',
             'seat_count' => 'required|integer|min:1',
+        ], [
+            'price.required' => 'Kaina yra privalomas laukas',
+            'price.numeric' => 'Kaina turi būti skaitinė reikšmė',
+            'price.min' => 'Kaina negali būti neigiama',
+            'seat_count.integer' => 'Vietų skaičius turi būti sveikasis skaičius',
+            'seat_count.min' => 'Vietų skaičius turi būti bent 1',
         ]);
 
-        // Gauti tikrąjį šabloną (jei perduotas kasdienis reisas)
         if ($route->group_id !== $route->id) {
             $template = Route::findOrFail($route->group_id);
         } else {
@@ -51,14 +53,13 @@ class AdminRouteController extends Controller
 
         $groupId = $template->id;
 
-        // Atnaujinti VISUS reisus su šiuo group_id (ir kainą, ir vietų skaičių)
         $affectedRows = Route::where('group_id', $groupId)
             ->update([
                 'price' => $request->price,
-                'seat_count' => $request->seat_count, // Atnaujinti seat_count routes lentelėje
+                'seat_count' => $request->seat_count,
             ]);
 
         return redirect()->route('admin.routes.index', ['season' => $season])
-            ->with('success', 'Atnaujinta ' . $affectedRows . ' reisų!');
+            ->with('success', 'Sėkmingai atnaujinti ' . $affectedRows . ' reisai!');
     }
 }

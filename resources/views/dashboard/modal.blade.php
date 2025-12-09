@@ -16,7 +16,7 @@
 
     <p class="mb-1 text-gray-200">Laisvų bilietų likutis: {{ $availableSeats }}</p>
 
-    {{-- Vietų sąrašas --}}
+    {{-- Vietu sarasas --}}
     <div class="grid grid-cols-10 gap-2 mt-2 mb-4">
         @for($i = 1; $i <= $route->seat_count; $i++)
             <div class="text-center p-2 rounded border {{ in_array($i, $takenSeats) ? 'bg-red-500 text-white' : 'bg-green-200' }}">
@@ -25,7 +25,7 @@
         @endfor
     </div>
 
-    {{-- Užsakymo forma --}}
+    {{-- Uzsakymo forma --}}
     @auth
         @if(auth()->user()->role === 'user' && $availableSeats > 0)
             <form action="{{ route('tickets.store') }}" method="POST" class="flex space-x-2 mt-2">

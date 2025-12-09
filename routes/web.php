@@ -10,14 +10,14 @@ use App\Http\Controllers\AdminRouteController;
 use App\Http\Controllers\WorkerRouteController;
 
 // ===============================
-// PUBLIC (keleivio tvarkaraštis)
+// Keleivio tvarkarastis
 // ===============================
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/schedule', [DashboardController::class, 'index'])->name('schedule');
 Route::get('/dashboard/modal/{id}', [DashboardController::class, 'modal'])->name('dashboard.modal');
 
 // ===============================
-// BILIETAI
+// Bilietai
 // ===============================
 Route::middleware('auth')->group(function () {
     Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // ===============================
-// PROFILIS
+// Naudotojas
 // ===============================
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -38,11 +38,10 @@ Route::middleware('auth')->group(function () {
 });
 
 // ===============================
-// ADMIN ROUTES
+// Admin
 // ===============================
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
-    // ADMIN kelias: /admin/routes/{season}
     Route::get('/routes/{season?}', [AdminRouteController::class, 'index'])
         ->name('admin.routes.index')
         ->where('season', 'winter|summer');
@@ -57,7 +56,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         ->where('route', '[0-9]+')
         ->name('admin.routes.update');
 
-    // Vartotojai
+    // Vartotoju valdymas
     Route::get('/users', [UserAdminController::class, 'index'])->name('admin.users');
     Route::post('/users/{user}/role', [UserAdminController::class, 'updateRole'])->name('admin.users.role');
     Route::post('/users/{user}/active', [UserAdminController::class, 'active'])->name('admin.users.active');
@@ -65,7 +64,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 });
 
 // ===============================
-// WORKER ROUTES
+// Worker
 // ===============================
 Route::middleware(['auth', 'worker'])->prefix('worker')->group(function () {
 

@@ -5,14 +5,14 @@
 
     <div class="py-12 max-w-7xl mx-auto sm:px-6 lg:px-8">
 
-        {{-- Sėkmės žinutė --}}
+        {{-- Sekmes zinute --}}
         @if(session('success'))
             <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6 shadow">
                 {{ session('success') }}
             </div>
         @endif
 
-        {{-- Mygtukas pridėti naują reisą --}}
+        {{-- Mygtukas prideti nauja reisa --}}
         @auth
         <div class="mb-6">
             <a href="{{ route('routes.create') }}" 
@@ -22,7 +22,7 @@
         </div>
         @endauth
 
-        {{-- Traukinių reisų sąrašas --}}
+        {{-- Traukiniu reisu sarasas --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
             @foreach($routes as $route)

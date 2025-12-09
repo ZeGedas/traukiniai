@@ -24,17 +24,14 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Gauname reisus
         $query = Route::with(['train', 'departureStation', 'arrivalStation', 'tickets'])
             ->where('schedule_id', $schedule->id)
             ->where('departure_time', '>=', now()); // RODYT TIK BŪSIMUS REISUS
 
-        // Filtravimas pagal datą (jei nurodyta)
         if ($request->filled('date')) {
             $query->whereDate('departure_time', $request->date);
         }
 
-        // Filtravimas pagal stotis
         if ($request->filled('departure_station_id')) {
             $query->where('departure_station_id', $request->departure_station_id);
         }

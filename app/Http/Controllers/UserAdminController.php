@@ -49,7 +49,6 @@ class UserAdminController extends Controller
 
     public function active(User $user)
     {
-        // invert: 1 -> 0, 0 -> 1
         $user->active = $user->active ? 0 : 1;
         $user->save();
 

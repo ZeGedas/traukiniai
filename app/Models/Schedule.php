@@ -8,7 +8,7 @@ class Schedule extends Model
 {
     protected $table = 'schedules';
 
-    public $timestamps = false; // tavo DB neturi created_at ir updated_at
+    public $timestamps = false;
 
     protected $fillable = [
         'season',
@@ -16,9 +16,6 @@ class Schedule extends Model
         'end_date',
     ];
 
-    /**
-     * Vienas tvarkaraštis turi daug reisų
-     */
     public function routes()
     {
         return $this->hasMany(Route::class, 'schedule_id');

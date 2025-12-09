@@ -32,7 +32,7 @@
 
             $now = \Carbon\Carbon::now();
 
-            // Bilietai kurių reisas dar neprasidėjo
+            // Bilietai kuriu reisas dar neprasidejo
             $upcoming = $allTickets->filter(function ($ticket) use ($now) {
                 return \Carbon\Carbon::parse($ticket->route->departure_time)->isFuture();
             });
@@ -44,7 +44,7 @@
         @endphp
 
 
-        {{-- ========== ATEINANTYS REISAI ========== --}}
+        {{-- Ateinantys reisai --}}
         <h2 class="text-2xl font-semibold mb-4 text-white">Ateinantys reisai</h2>
 
         @if($upcoming->isEmpty())
@@ -81,7 +81,7 @@
         @endif
 
 
-        {{-- ========== ĮVYKĘ REISAI ========== --}}
+        {{-- Ivyke reisai --}}
         <h2 class="text-2xl font-semibold mb-4 text-white">Įvykę reisai</h2>
 
         @if($past->isEmpty())
@@ -102,7 +102,6 @@
                             {{ \Carbon\Carbon::parse($ticket->route->arrival_time)->format('Y-m-d H:i') }}</p>
                         <p class="text-gray-600 dark:text-gray-300">Vieta: {{ $ticket->seat_number }}</p>
 
-                        {{-- MYGTUKO NĖRA --}}
                         <p class="text-sm text-gray-500 mt-2 italic">Šis reisas jau įvyko.</p>
 
                     </div>

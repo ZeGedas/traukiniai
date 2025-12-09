@@ -8,6 +8,7 @@ use App\Models\Station;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class WorkerRouteController extends Controller
 {
@@ -37,23 +38,45 @@ class WorkerRouteController extends Controller
     public function store(Request $request, $season)
     {
         $request->validate([
-            'train_id' => 'required',
-            'departure_station_id' => 'required',
-            'arrival_station_id' => 'required|different:departure_station_id',
-            'departure_time' => 'required',
-            'arrival_time' => 'required',
+            'train_id' => 'required|exists:trains,id',
+            'departure_station_id' => 'required|exists:stations,id',
+            'arrival_station_id' => 'required|exists:stations,id|different:departure_station_id',
+            'departure_time' => 'required|date_format:H:i',
+            'arrival_time' => 'required|date_format:H:i',
             'price' => 'required|numeric|min:0',
+        ], [
+            'train_id.required' => 'Būtina pasirinkti traukinį',
+            'train_id.exists' => 'Pasirinktas traukinys neegzistuoja',
+            'departure_station_id.required' => 'Būtina pasirinkti išvykimo stotį',
+            'departure_station_id.exists' => 'Pasirinkta išvykimo stotis neegzistuoja',
+            'arrival_station_id.required' => 'Būtina pasirinkti atvykimo stotį',
+            'arrival_station_id.exists' => 'Pasirinkta atvykimo stotis neegzistuoja',
+            'arrival_station_id.different' => 'Atvykimo stotis negali būti tokia pati kaip išvykimo stotis',
+            'departure_time.required' => 'Būtina nurodyti išvykimo laiką',
+            'departure_time.date_format' => 'Išvykimo laikas turi būti formatu HH:MM',
+            'arrival_time.required' => 'Būtina nurodyti atvykimo laiką',
+            'arrival_time.date_format' => 'Atvykimo laikas turi būti formatu HH:MM',
+            'price.required' => 'Būtina nurodyti kainą',
+            'price.numeric' => 'Kaina turi būti skaičius',
+            'price.min' => 'Kaina negali būti neigiama',
         ]);
 
-        $schedule = Schedule::where('season', $season)->firstOrFail();
+        $departureTime = Carbon::createFromFormat('H:i', $request->departure_time);
+        $arrivalTime = Carbon::createFromFormat('H:i', $request->arrival_time);
+        
+        if ($arrivalTime->lte($departureTime)) {
+            throw ValidationException::withMessages([
+                'arrival_time' => 'Atvykimo laikas turi būti vėlesnis nei išvykimo laikas',
+            ]);
+        }
 
+        $schedule = Schedule::where('season', $season)->firstOrFail();
         $train = Train::findOrFail($request->train_id);
 
         $fakeDate = '1970-01-01';
         $depTime = $request->departure_time;
         $arrTime = $request->arrival_time;
 
-        // CREATE TEMPLATE
         $template = Route::create([
             'train_id' => $request->train_id,
             'departure_station_id' => $request->departure_station_id,
@@ -66,15 +89,12 @@ class WorkerRouteController extends Controller
             'group_id' => null,
         ]);
 
-        // UPDATE template with its own group_id
         $template->update(['group_id' => $template->id]);
 
-        // CREATE DAILY ROUTES
         $start = Carbon::parse($schedule->start_date);
         $end = Carbon::parse($schedule->end_date);
 
         while ($start->lte($end)) {
-
             Route::create([
                 'train_id' => $request->train_id,
                 'departure_station_id' => $request->departure_station_id,
@@ -91,13 +111,12 @@ class WorkerRouteController extends Controller
         }
 
         return redirect()->route('worker.routes.index', ['season' => $season])
-            ->with('success', 'Reisas sukurtas visam sezonui!');
+            ->with('success', 'Reisas sėkmingai sukurtas visam sezonui!');
     }
 
 
     public function edit($season, Route $route)
     {
-        // If this is a daily copy → open the template
         if ($route->group_id !== $route->id) {
             $route = Route::findOrFail($route->group_id);
         }
@@ -114,12 +133,33 @@ class WorkerRouteController extends Controller
     public function update(Request $request, $season, Route $route)
     {
         $request->validate([
-            'train_id' => 'required',
-            'departure_station_id' => 'required',
-            'arrival_station_id' => 'required|different:departure_station_id',
-            'departure_time' => 'required',
-            'arrival_time' => 'required',
+            'train_id' => 'required|exists:trains,id',
+            'departure_station_id' => 'required|exists:stations,id',
+            'arrival_station_id' => 'required|exists:stations,id|different:departure_station_id',
+            'departure_time' => 'required|date_format:H:i',
+            'arrival_time' => 'required|date_format:H:i',
+        ], [
+            'train_id.required' => 'Būtina pasirinkti traukinį',
+            'train_id.exists' => 'Pasirinktas traukinys neegzistuoja',
+            'departure_station_id.required' => 'Būtina pasirinkti išvykimo stotį',
+            'departure_station_id.exists' => 'Pasirinkta išvykimo stotis neegzistuoja',
+            'arrival_station_id.required' => 'Būtina pasirinkti atvykimo stotį',
+            'arrival_station_id.exists' => 'Pasirinkta atvykimo stotis neegzistuoja',
+            'arrival_station_id.different' => 'Atvykimo stotis negali būti tokia pati kaip išvykimo stotis',
+            'departure_time.required' => 'Būtina nurodyti išvykimo laiką',
+            'departure_time.date_format' => 'Išvykimo laikas turi būti formatu HH:MM',
+            'arrival_time.required' => 'Būtina nurodyti atvykimo laiką',
+            'arrival_time.date_format' => 'Atvykimo laikas turi būti formatu HH:MM',
         ]);
+
+        $departureTime = Carbon::createFromFormat('H:i', $request->departure_time);
+        $arrivalTime = Carbon::createFromFormat('H:i', $request->arrival_time);
+        
+        if ($arrivalTime->lte($departureTime)) {
+            throw ValidationException::withMessages([
+                'arrival_time' => 'Atvykimo laikas turi būti vėlesnis nei išvykimo laikas',
+            ]);
+        }
 
         if ($route->group_id !== $route->id) {
             $template = Route::findOrFail($route->group_id);
@@ -149,6 +189,6 @@ class WorkerRouteController extends Controller
 
         return redirect()
             ->route('worker.routes.index', ['season' => $season])
-            ->with('success', 'Visi sezono reisai atnaujinti!');
+            ->with('success', 'Visi sezono reisai sėkmingai atnaujinti!');
     }
 }

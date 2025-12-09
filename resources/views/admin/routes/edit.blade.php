@@ -33,7 +33,7 @@
             </div>
         @endif
 
-        <form action="{{ route('admin.routes.update', ['season' => $season, 'route' => $route->id]) }}" method="POST">
+        <form action="{{ route('admin.routes.update', ['season' => $season, 'route' => $route->id]) }}" method="POST" novalidate>
             @csrf
             @method('PUT')
 

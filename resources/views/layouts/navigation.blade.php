@@ -5,7 +5,7 @@
             <div class="flex">
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
 
-                    <!-- Tvarkaraštis -->
+                    <!-- Tvarkarastis -->
                     <x-nav-link :href="url('/')" :active="request()->is('/')">
                         {{ __('Tvarkaraštis') }}
                     </x-nav-link>
